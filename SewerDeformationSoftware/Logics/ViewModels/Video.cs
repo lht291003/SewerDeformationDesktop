@@ -6,17 +6,57 @@ public class Video : Basis
 
     public String VideoPath { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
 
+    public Boolean IsCompleted { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = false;
+
+    public Boolean IsCommenced { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = false;
+
+    public String Shape { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String State { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String Phase { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String Delta { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String AspectRatio { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String Orientation { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String Deformation { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String Resemblance { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String Distinction { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String VReportPath { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public String EReportPath { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = String.Empty;
+
+    public WriteableBitmap? NPltImage { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = null;
+
+    public WriteableBitmap? PPltImage { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = null;
+
+    public WriteableBitmap? MaskImage { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = null;
+
+    public Int32 Distance { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = 0;
+
+    List<ValueTuple<Mat, Mat, Mat, Dictionary<String, Object>?>> SegmentLogs { get; } = [];
+
     public ICommand Browse { get; set; } = null!;
 
     public ICommand Remove { get; set; } = null!;
 
     public ICommand Accept { get; set; } = null!;
 
+    public ICommand CutOff { get; set; } = null!;
+
     public Video()
     {
         Browse = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await BrowseVideo());
 
         Remove = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await RemoveVideo());
+
+        Accept = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await AnalyzeVideo());
     }
 
     async Task RemoveVideo()
@@ -32,8 +72,57 @@ public class Video : Basis
                 VideoPath = String.Empty;
 
                 VideoName = String.Empty;
+
+                await RefeshData();
             }
         }
+    }
+
+    Task RefeshData()
+    {
+        Shape = String.Empty;
+
+        State = String.Empty;
+
+        Phase = String.Empty;
+
+        Delta = String.Empty;
+
+        NPltImage = null;
+
+        PPltImage = null;
+
+        MaskImage = null;
+
+        AspectRatio = String.Empty;
+
+        Orientation = String.Empty;
+
+        Deformation = String.Empty;
+
+        Distinction = String.Empty;
+
+        Resemblance = String.Empty;
+
+        VReportPath = String.Empty;
+
+        EReportPath = String.Empty;
+
+        IsCompleted = false;
+
+        IsCommenced = false;
+
+        return Task.CompletedTask;
+    }
+
+    Task CutOffVideo()
+    {
+        if (IsCommenced)
+        {
+            IsCommenced = default;
+        }
+
+        return Task.CompletedTask;
     }
 
     async Task BrowseVideo()
@@ -54,6 +143,113 @@ public class Video : Basis
             VideoName = Files[0].Name;
 
             VideoPath = Files[0].Path.LocalPath;
+        }
+    }
+
+    async Task AnalyzeVideo()
+    {
+        if (YOLOSeg.Models.KeyYSModel != null)
+        {
+            using FileStream Video = new(VideoPath, new FileStreamOptions() { });
+
+            using VideoCapture Capture = new(Video, VideoCaptureAPIs.FFMPEG, []);
+
+            using Mat Frame = new();
+
+            if (Capture.IsOpened())
+            {
+                await RefeshData();
+
+                YOLOSeg.Models.IsRunning = !IsCompleted;
+
+                IsCommenced = true;
+
+                Int32 FrmCount = 0;
+
+                while (IsCommenced)
+                {
+                    if (Capture.Read(Frame))
+                    {
+                        FrmCount++;
+
+                        (Mat, Mat, RotatedRect?, Dictionary<String, Object>?) Result = await Compute.Quantifies(YOLOSeg.Models.KeyYSModel, Frame);
+
+                        Mat PlottedImage = Result.Item1;
+
+                        Mat PlottedBMask = Result.Item2;
+
+                        Mat PreShapedBinaryMask = Result.Item2;
+
+                        RotatedRect? ShapeSpecs = Result.Item3;
+
+                        PlottedBMask = Compute.GetDrawnMask(PreShapedBinaryMask, ShapeSpecs, Shape);
+
+                        MaskImage = PlottedBMask.ToWriteableBitmap();
+
+                        NPltImage = PlottedImage.ToWriteableBitmap();
+
+                        Dictionary<String, Object>? Specifications = Result.Item4;
+
+                        Shape = Specifications?["Shape"].ToString()!;
+
+                        State = Specifications?["State"].ToString()!;
+
+                        Orientation = Specifications?["Orientation"].ToString()!;
+
+                        Double GetAspectRatioValue = Convert.ToDouble(Specifications?["AspectRatio"]);
+
+                        Double GetDeformationValue = Convert.ToDouble(Specifications?["Deformation"]);
+
+                        AspectRatio = (GetAspectRatioValue == -1) ? String.Empty : $"{(GetAspectRatioValue * 100):F9}%";
+
+                        Deformation = (GetDeformationValue == -1) ? String.Empty : $"{(GetDeformationValue * 100):F9}%";
+
+                        (Mat, Mat, Mat, Dictionary<String, Object>?) Record = (PlottedImage, PlottedBMask, PreShapedBinaryMask, Specifications);
+
+                        SegmentLogs.Add(Record);
+
+                        if (FrmCount > Distance)
+                        {
+                            (Mat Display, Mat, Mat, Dictionary<String, Object>?) PreLog = SegmentLogs.ElementAtOrDefault(FrmCount - Distance - 1);
+
+                            PPltImage = PreLog.Display.ToWriteableBitmap();
+
+                            (String, String, String, String) Pp = Compute.Quantifies((Result.Item2, Result.Item4), (PreLog.Item3, PreLog.Item4));
+
+                            Resemblance = Pp.Item1;
+
+                            Distinction = Pp.Item2;
+
+                            Delta = Pp.Item3;
+
+                            Phase = Pp.Item4;
+                        }
+                    }
+                    else
+                    {
+                        IsCommenced = false;
+                    }
+                }
+
+                IsCompleted = true;
+            }
+
+            SegmentLogs.ForEach(PerSegment =>
+            {
+                PerSegment.Item1?.Dispose();
+
+                PerSegment.Item2?.Dispose();
+
+                PerSegment.Item3?.Dispose();
+            });
+
+            SegmentLogs.Clear();
+
+            YOLOSeg.Models.IsRunning = false;
+        }
+        else
+        {
+            await Message.ShowErrors("Không thể thực hiện suy luận video do mô hình hiện chưa được tải lên!");
         }
     }
 }

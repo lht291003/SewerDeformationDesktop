@@ -198,7 +198,7 @@ public class Compute
         return (NewEllipse, EM);
     }
 
-    public static Mat GetPlotMask(Mat Mask, RotatedRect? EllipseData, String Shape)
+    public static Mat GetDrawnMask(Mat Mask, RotatedRect? EllipseData, String Shape)
     {
         Mat VMask = Mask.Clone();
 
@@ -256,13 +256,6 @@ public class Compute
         }
 
         return VMask;
-    }
-
-    public static WriteableBitmap GetPlotMaskAsWriteableBitmap(Mat Mask, RotatedRect? EllipseData, String Shape)
-    {
-        using Mat PlotMask = GetPlotMask(Mask, EllipseData, Shape);
-
-        return Miscell.ToWriteableBitmap(PlotMask);
     }
 
     public static (Mat, RotatedRect, Dictionary<String, Object>)? GetAnalizedMask(Mat Mask)

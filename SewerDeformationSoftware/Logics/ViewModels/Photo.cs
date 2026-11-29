@@ -41,13 +41,13 @@ public class Photo : Basis
         {
             (Mat, Mat, RotatedRect?, Dictionary<String, Object>?) Result = await Compute.Quantifies(YOLOSeg.Models.KeyYSModel, PhotoPath);
 
-            using Mat DrawedPlotImage = Result.Item1;
+            using Mat DrawnImage = Result.Item1;
 
-            using Mat BinaryMaskImage = Result.Item2;
+            using Mat BinaryMask = Result.Item2;
 
             Dictionary<String, Object>? DigitalData = Result.Item4;
 
-            PlotImage = Miscell.ToWriteableBitmap(DrawedPlotImage);
+            PlotImage = DrawnImage.ToWriteableBitmap();
 
             Shape = DigitalData?["Shape"].ToString()!;
 
@@ -59,7 +59,9 @@ public class Photo : Basis
 
             Double GetDeformationValue = Convert.ToDouble(DigitalData?["Deformation"]);
 
-            MaskImage = Compute.GetPlotMaskAsWriteableBitmap(BinaryMaskImage, Result.Item3, Shape);
+            using Mat TempMask = Compute.GetDrawnMask(BinaryMask, Result.Item3, Shape);
+
+            MaskImage = TempMask.ToWriteableBitmap();
 
             AspectRatio = (GetAspectRatioValue == -1) ? String.Empty : $"{(GetAspectRatioValue * 100):F9}%";
 

@@ -27,24 +27,24 @@
     <ItemGroup>
 	    <PackageReference Include="MessageBox.Avalonia" Version="12.1.0" />
 	    <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
-	    <PackageReference Include="Material.Avalonia" Version="3.21.0" />
-        <PackageReference Include="EPPlus" Version="8.7.2" />
-        <PackageReference Include="Avalonia" Version="12.1.6" />
+	    <PackageReference Include="Material.Avalonia" Version="3.22.0" />
+        <PackageReference Include="EPPlus" Version="8.7.3" />
+        <PackageReference Include="Avalonia" Version="12.2.0" />
         <PackageReference Include="YoloSharpOnnx" Version="3.4.0" />
-        <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
-	    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
-	    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.1.5" />
-	    <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.0.0.17" />
-		<PackageReference Include="OpenCvSharp5.AvaloniaExtensions" Version="5.0.00.20261109" />
+        <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+	    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+	    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
+	    <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0" />
+		<PackageReference Include="OpenCvSharp5.AvaloniaExtensions" Version="5.1.00.20261125" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
         <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
-	    <PackageReference Include="OpenCvSharp5.Runtime.Win" Version="5.0.00.20261109" />
+	    <PackageReference Include="OpenCvSharp5.Runtime.Win" Version="5.1.00.20261125" />
     </ItemGroup>
 	
     <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
         <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.26.0" />
-	    <PackageReference Include="OpenCvSharp5.Official.Runtime.Linux-X64" Version="5.0.00.20261109" />
+	    <PackageReference Include="OpenCvSharp5.Official.Runtime.Linux-X64" Version="5.1.00.20261125" />
     </ItemGroup>
 </Project>
