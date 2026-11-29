@@ -103,12 +103,12 @@
                                 <Slider
                                     Minimum="0" Maximum="500" X:Name="Distance"
                                     Grid.Column="2" IsSnapToTickEnabled="True" TickFrequency="100" Value="{Binding Distance}"
-                                    IsVisible="{Binding IsCommenced, Converter={StaticResource Bool2Vision}, ConverterParameter='Began'}"/>
+                                    IsEnabled="{Binding IsCommenced, Converter={StaticResource Bool2Vision}, ConverterParameter='Began'}"/>
                                 <NumericUpDown
                                     Minimum="{Binding #Distance.Minimum}" Increment="{Binding #Distance.TickFrequency}"
 									Maximum="{Binding #Distance.Maximum}" Theme="{StaticResource OutlineNumericUpDown}"
 									Height="50" Grid.Column="4" FormatString="0" ClipValueToMinMax="True" Value="{Binding #Distance.Value}" 
-                                    IsVisible="{Binding IsCommenced, Converter={StaticResource Bool2Vision}, ConverterParameter='Began'}"/>
+                                    IsEnabled="{Binding IsCommenced, Converter={StaticResource Bool2Vision}, ConverterParameter='Began'}"/>
                             </Grid>
                             <Grid Grid.Row="2">
                                 <Grid.ColumnDefinitions>

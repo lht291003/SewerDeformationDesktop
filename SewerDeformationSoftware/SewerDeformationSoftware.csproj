@@ -2,9 +2,9 @@
 	<PropertyGroup>
 		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
         <OutputType>WinExe</OutputType>
-        <LangVersion>14.0</LangVersion>
+        <LangVersion>15.0</LangVersion>
         <Nullable>Enable</Nullable>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <BaseOutputPath>Avalonia\</BaseOutputPath>
     </PropertyGroup>
 	

@@ -7,7 +7,6 @@ global using Avalonia.Input;
 global using Avalonia.Interactivity;
 global using Avalonia.Markup.Xaml;
 global using Avalonia.Media.Imaging;
-global using Avalonia.Platform;
 global using Avalonia.Platform.Storage;
 global using Avalonia.Threading;
 global using MsBox.Avalonia;
