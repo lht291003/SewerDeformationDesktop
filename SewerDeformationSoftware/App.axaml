@@ -4,12 +4,27 @@
     xmlns:ConverterFiles="using:SewerDeformationSoftware.Logics.Converters"
     xmlns:MDTheme="using:Material.Styles.Themes"
     xmlns:MDCtl="using:Material.Styles.Controls"
-    X:Class="SewerDeformationSoftware.App" RequestedThemeVariant="Default">
+    X:Class="SewerDeformationSoftware.App">
 
     <Application.Styles>
         <MDTheme:MaterialTheme PrimaryColor="Indigo" SecondaryColor="Lime" BaseTheme="Inherit"/>
+        <Style Selector="MDCtl|Card.Card">
+            <Setter Property="Background" Value="CornflowerBlue"/>
+        </Style>
         <Style Selector="MDCtl|Card">
-            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Padding" Value="0.0"/>
+        </Style>
+        <Style Selector="TextBlock.Label">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            <Setter Property="FontFamily" Value="Courier New"/>
+        </Style>
+        <Style Selector="TextBlock.Value">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            <Setter Property="FontFamily" Value="Courier New"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
     </Application.Styles>
 

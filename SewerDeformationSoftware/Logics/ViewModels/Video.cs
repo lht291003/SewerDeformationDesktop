@@ -56,6 +56,8 @@ public class Video : Basis
 
         Remove = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await RemoveVideo());
 
+        CutOff = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await CutOffVideo());
+
         Accept = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await AnalyzeVideo());
     }
 

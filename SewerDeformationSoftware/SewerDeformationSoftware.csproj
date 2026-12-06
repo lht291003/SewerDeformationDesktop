@@ -27,15 +27,15 @@
     <ItemGroup>
 	    <PackageReference Include="MessageBox.Avalonia" Version="12.1.0" />
 	    <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
-	    <PackageReference Include="Material.Avalonia" Version="3.22.0" />
+	    <PackageReference Include="Material.Avalonia" Version="3.22.1" />
         <PackageReference Include="EPPlus" Version="8.7.3" />
-        <PackageReference Include="Avalonia" Version="12.2.0" />
-        <PackageReference Include="YoloSharpOnnx" Version="3.4.0" />
-        <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
-	    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+        <PackageReference Include="Avalonia" Version="12.2.1" />
+		<PackageReference Include="YoloSharpOnnx" Version="3.4.0" />
+		<PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+	    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
 	    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
-	    <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0" />
-		<PackageReference Include="OpenCvSharp5.AvaloniaExtensions" Version="5.1.00.20261125" />
+	    <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.1" />
+		<PackageReference Include="OpenCvSharp5.AvaloniaExtensions" Version="5.1.0000000000.20261125" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(OS)' == 'Windows_NT'">

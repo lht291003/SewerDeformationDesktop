@@ -3,8 +3,12 @@
 internal class Program
 {
     [STAThread]
-    public static void Main(String[] Args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(Args);
-    public static AppBuilder BuildAvaloniaApp()
+    public static void Main(String[] Args)
+    {
+        Miscell.ForceHighPerformanceGpu();
 
-                       => AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(Args);
+    }
+
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
 }
