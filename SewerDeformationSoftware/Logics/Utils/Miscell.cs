@@ -2,13 +2,11 @@
 
 public class Miscell
 {
-    public static Window? TopmostWindow() => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.LastOrDefault(W => W.IsVisible);
-
     public static void ForceHighPerformanceGpu()
     {
         if (!OperatingSystem.IsWindows()) return;
 
-        Int32 CountDisplayAdapters()
+        Int32 CountAdapters()
         {
             String AdapterClassKey = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
 
@@ -17,16 +15,33 @@ public class Miscell
             return OpenAdapters?.GetSubKeyNames().Count(Name => Name.Length == 4 && Name.All(Char.IsAsciiDigit)) ?? 0;
         }
 
-        (String? Exe, String? Name) = (Environment.ProcessPath, Assembly.GetEntryAssembly()?.GetName().Name);
+        (String PreferencesKey, String Value) = (@"Software\Microsoft\DirectX\UserGpuPreferences", "GpuPreference=2;");
 
-        if (!String.IsNullOrEmpty(Exe) && Path.GetFileNameWithoutExtension(Exe).Equals(Name, StringComparison.OrdinalIgnoreCase))
+        (String? ExePath, String? AppAsmName) = (Environment.ProcessPath, Assembly.GetEntryAssembly()?.GetName().Name);
+
+        using RegistryKey HKeyCurrentUser = Registry.CurrentUser;
+
+        Boolean HasSubKey()
         {
-            if (CountDisplayAdapters() >= 2)
-            {
-                using RegistryKey? SubKey = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\DirectX\UserGpuPreferences");
+            using RegistryKey? SubKey = HKeyCurrentUser.OpenSubKey(PreferencesKey);
 
-                SubKey?.SetValue(Exe, "GpuPreference=2;");
+            String? Current = SubKey?.GetValue(ExePath) as String;
+
+            if (String.Equals(Current, Value, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
             }
+
+            return false;
+        }
+
+        if (!String.IsNullOrEmpty(ExePath) && Path.GetFileNameWithoutExtension(ExePath).Equals(AppAsmName, StringComparison.OrdinalIgnoreCase) && !HasSubKey() && CountAdapters() >= 2)
+        {
+            using RegistryKey? SubKey = HKeyCurrentUser.CreateSubKey(PreferencesKey);
+
+            SubKey?.SetValue(ExePath, Value);
         }
     }
+
+    public static Window? TopmostWindow() => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.LastOrDefault(Window => Window.IsVisible);
 }
