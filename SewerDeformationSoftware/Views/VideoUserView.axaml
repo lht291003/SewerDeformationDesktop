@@ -257,7 +257,8 @@
                                                     </Grid>
                                                 </Material:Card>
                                             </Grid>
-                                            <Grid Grid.Column="2">
+                                            <Grid
+                                                Grid.Column="2">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="5.00"/>
@@ -289,6 +290,138 @@
                                                         <TextBlock 
                                                             Classes="Value"
                                                             Grid.Row="2" Text="{Binding State}"/>
+                                                    </Grid>
+                                                </Material:Card>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Expander>
+                            <Expander Grid.Row="4">
+                                <Expander.Header>
+                                    <TextBlock Text="So sánh với khung hình trước đó"
+                                               FontSize="17" FontWeight="UltraBold"/>
+                                </Expander.Header>
+                                <Grid Margin="10">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10.0"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="1*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Grid.Column="0" IsVisible="{Binding NPltImage, Converter={StaticResource None2Hidden}}">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="5.00"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Text="Ảnh phân đoạn hiện tại" FontSize="017" FontWeight="ExtraBlack"/>
+                                            <Material:Card Grid.Row="2">
+                                                <Image Source="{Binding NPltImage, Converter={StaticResource None2Unbind}}"/>
+                                            </Material:Card>
+                                        </Grid>
+                                        <Grid Grid.Column="2" IsVisible="{Binding PPltImage, Converter={StaticResource None2Hidden}}">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="5.00"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Text="Ảnh phân đoạn trước đó" FontSize="017" FontWeight="ExtraBlack"/>
+                                            <Material:Card Grid.Row="2">
+                                                <Image Source="{Binding PPltImage, Converter={StaticResource None2Unbind}}"/>
+                                            </Material:Card>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid
+                                        Grid.Row="2">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="5.00"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock
+                                            Text="Kết quả trả về"
+                                            FontWeight="SemiBold"
+                                            FontSize="17"/>
+                                        <Grid Grid.Row="2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="5"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Grid.Column="0">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="5.00"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Material:Card Grid.Row="0" Classes="Card">
+                                                    <Grid Margin="10">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock
+                                                            Text="Resemblance"
+                                                            Classes="Label"/>
+                                                        <TextBlock Grid.Row="2" Classes="Value" Text="{Binding Resemblance}"/>
+                                                    </Grid>
+                                                </Material:Card>
+                                                <Material:Card Grid.Row="2" Classes="Card">
+                                                    <Grid Margin="10">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock
+                                                            Text="Distinction"
+                                                            Classes="Label"/>
+                                                        <TextBlock Grid.Row="2" Classes="Value" Text="{Binding Distinction}"/>
+                                                    </Grid>
+                                                </Material:Card>
+                                            </Grid>
+                                            <Grid
+                                                Grid.Column="2">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="5.00"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Material:Card Grid.Row="0" Classes="Card">
+                                                    <Grid Margin="10">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="Delta" Classes="Label"/>
+                                                        <TextBlock
+                                                            Classes="Value"
+                                                            Grid.Row="2" Text="{Binding Delta}"/>
+                                                    </Grid>
+                                                </Material:Card>
+                                                <Material:Card Grid.Row="2" Classes="Card">
+                                                    <Grid Margin="10">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="15.0"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="Phase" Classes="Label"/>
+                                                        <TextBlock 
+                                                            Classes="Value"
+                                                            Grid.Row="2" Text="{Binding Phase}"/>
                                                     </Grid>
                                                 </Material:Card>
                                             </Grid>

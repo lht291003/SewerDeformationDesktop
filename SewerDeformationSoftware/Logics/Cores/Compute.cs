@@ -6,7 +6,9 @@ public class Compute
     {
         List<SegResult> Results = await Task.Run(() => YoloSeg.RunSegment(Image));
 
-        YoloSeg.DrawSegment(Image, Results);
+        Mat Out = Image.Clone();
+
+        YoloSeg.DrawSegment(Out, Results);
 
         if (Results.Count != 0)
         {
@@ -18,16 +20,19 @@ public class Compute
 
             if (Data != null)
             {
-                return (Image, Data.Value.Mask, Data.Value.Ellipse, Data.Value.Specifications);
+                return (Out, Data.Value.Mask, Data.Value.Ellipse, Data.Value.Specifications);
             }
         }
 
-        return (Image, CreateZeroMask(Image.Size(), MatType.CV_8UC1), null, null);
+        return (Out, CreateZeroMask(Image.Size(), MatType.CV_8UC1), null, null);
     }
 
     public static async Task<(Mat, Mat, RotatedRect?, Dictionary<String, Object>?)> Quantifies(YoloSharp YoloSeg, String Path)
+    {
+        using Mat LoadImage = await Task.Run(async () => Cv2.ImDecode(await File.ReadAllBytesAsync(Path), ImreadModes.Color));
 
-                            => await Quantifies(YoloSeg, Cv2.ImDecode(await File.ReadAllBytesAsync(Path), ImreadModes.Color));
+        return await Quantifies(YoloSeg, LoadImage);
+    }
 
     public static Point[]? GetMaxContour(Mat Mask)
     {
