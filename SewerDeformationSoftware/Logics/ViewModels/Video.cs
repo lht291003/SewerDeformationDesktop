@@ -38,6 +38,8 @@ public class Video : Basis
 
     public WriteableBitmap? MaskImage { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = null;
 
+    public event Action<String>? BitmapUpdated;
+
     public Int32 Distance { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = 0;
 
     List<ValueTuple<Mat, Mat, Mat, Dictionary<String, Object>?>> SegmentLogs { get; } = [];
@@ -61,9 +63,21 @@ public class Video : Basis
         Accept = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await AnalyzeVideo());
     }
 
+    Task ReleaseBitmap(WriteableBitmap? Now, Action<WriteableBitmap?> SetNull)
+    {
+        if (Now != null)
+        {
+            SetNull(null);
+
+            Now.Dispose();
+        }
+
+        return Task.CompletedTask;
+    }
+
     async Task RemoveVideo()
     {
-        if (await Message.ShowConfirm("Bạn có muốn xóa video này?"))
+        if (await Message.ShowConfirm("Bạn có chắc chắn muốn xóa video này?"))
         {
             if (YOLOSeg.Models.IsRunning)
             {
@@ -80,6 +94,24 @@ public class Video : Basis
         }
     }
 
+    Task UpdateBitmap(Mat New, WriteableBitmap? Now, Action<WriteableBitmap?> Set, String PptName)
+    {
+        if (Now != null)
+        {
+            WriteableBitmapConverter.ToWriteableBitmap(New, Now);
+
+            BitmapUpdated?.Invoke(PptName);
+        }
+        else
+        {
+            WriteableBitmap NewBitmap = New.ToWriteableBitmap();
+
+            Set(NewBitmap);
+        }
+
+        return Task.CompletedTask;
+    }
+
     Task RefeshData()
     {
         Shape = String.Empty;
@@ -90,11 +122,11 @@ public class Video : Basis
 
         Delta = String.Empty;
 
-        NPltImage = null;
+        ReleaseBitmap(NPltImage, NewValue => NPltImage = NewValue);
 
-        PPltImage = null;
+        ReleaseBitmap(PPltImage, NewValue => PPltImage = NewValue);
 
-        MaskImage = null;
+        ReleaseBitmap(MaskImage, NewValue => MaskImage = NewValue);
 
         AspectRatio = String.Empty;
 
@@ -186,9 +218,9 @@ public class Video : Basis
 
                         PlottedBMask = Compute.GetDrawnMask(PreShapedBinaryMask, ShapeSpecs, Shape);
 
-                        MaskImage = PlottedBMask.ToWriteableBitmap();
+                        await UpdateBitmap(PlottedBMask, MaskImage, NewValue => MaskImage = NewValue, nameof(MaskImage));
 
-                        NPltImage = PlottedImage.ToWriteableBitmap();
+                        await UpdateBitmap(PlottedImage, NPltImage, NewValue => NPltImage = NewValue, nameof(NPltImage));
 
                         Dictionary<String, Object>? Specifications = Result.Item4;
 
@@ -214,7 +246,7 @@ public class Video : Basis
                         {
                             (Mat Display, Mat, Mat, Dictionary<String, Object>?) PreLog = SegmentLogs.ElementAtOrDefault(FrmCount - Distance - 1);
 
-                            PPltImage = PreLog.Display.ToWriteableBitmap();
+                            await UpdateBitmap(PreLog.Display, PPltImage, Value => PPltImage = Value, nameof(PPltImage));
 
                             (String, String, String, String) Pp = Compute.Quantifies((Result.Item2, Result.Item4), (PreLog.Item3, PreLog.Item4));
 
