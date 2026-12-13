@@ -162,9 +162,9 @@ public class Compute
 
     public static Mat CreateZeroMask(Size ImageSize, MatType Type)
 
-                                                 => Mat.Zeros(ImageSize, Type);
+                                           => Mat.Zeros(ImageSize, Type);
 
-    public static unsafe Mat CreateBinMaskImage(SegResult SObj, Size ImageSize)
+    public static Mat CreateBinMaskImage(SegResult SObj, Size ImageSize)
     {
         Mat NewMask = CreateZeroMask(ImageSize, MatType.CV_8UC1);
 
@@ -172,22 +172,20 @@ public class Compute
 
         (Int32 BW, Int32 BH) = (SObj.Box.Width, SObj.Box.Height);
 
-        (Int32 Len, Int64 ROIStep) = ((BW * BH), ROI.Step());
+        Int32 Len = BW * BH;
 
-        Byte[] MaskBuffer = ArrayPool<Byte>.Shared.Rent(Len);
+        Byte[] Temp = ArrayPool<Byte>.Shared.Rent(Len);
 
-        YoloUtils.UnpackMask(SObj.PackMask, MaskBuffer, Len);
+        YoloUtils.UnpackMask(SObj.PackMask, Temp, Len);
 
-        Span<Byte> Dst = new(ROI.Data.ToPointer(), (Int32)(ROIStep * BH));
-
-        Span<Byte> Src = MaskBuffer.AsSpan(0, Len);
+        MatRowAccessor<Byte> Rows = ROI.AsRows<Byte>();
 
         for (Int32 Idx = 0; Idx < BH; Idx++)
         {
-            Src.Slice(Idx * BW, BW).CopyTo(Dst[(Idx * (Int32)ROIStep)..]);
+            Temp.AsSpan(Idx * BW, BW).CopyTo(Rows[Idx]);
         }
 
-        ArrayPool<Byte>.Shared.Return(MaskBuffer);
+        ArrayPool<Byte>.Shared.Return(Temp);
 
         return NewMask;
     }
