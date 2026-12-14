@@ -11,6 +11,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime A)
         {
+            A.Startup += (Sender, Start) => WorkDir.PrepareSpaceAfterLoaded(WorkDir.Warehouse);
+
+            A.Exit += (Sender, Terminal) => WorkDir.CleanupSpaceAfterClosed(WorkDir.Warehouse);
+
             A.MainWindow = new MainSDDWindow();
 
             A.ShutdownMode = ShutdownMode.OnMainWindowClose;

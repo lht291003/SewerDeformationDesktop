@@ -38,11 +38,21 @@ public class Video : Basis
 
     public WriteableBitmap? MaskImage { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = null;
 
-    public event Action<String>? BitmapUpdated;
-
     public Int32 Distance { get; set => NotifyToUIAndSetIfChanged(value, ref field); } = 0;
 
     List<ValueTuple<Mat, Mat, Mat, Dictionary<String, Object>?>> SegmentLogs { get; } = [];
+
+    public static AvaPlot DePlotChart { get; } = new();
+
+    public static AvaPlot SpPlotChart { get; } = new();
+
+    public event Action<String>? BitmapUpdated;
+
+    public ICommand OpenVideoFile { get; set; } = null!;
+
+    public ICommand OpenExcelFile { get; set; } = null!;
+
+    public ICommand DownloadFiles { get; set; } = null!;
 
     public ICommand Browse { get; set; } = null!;
 
@@ -51,6 +61,8 @@ public class Video : Basis
     public ICommand Accept { get; set; } = null!;
 
     public ICommand CutOff { get; set; } = null!;
+
+    public ICommand Dragop { get; set; } = null!;
 
     public Video()
     {
@@ -61,7 +73,79 @@ public class Video : Basis
         CutOff = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await CutOffVideo());
 
         Accept = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await AnalyzeVideo());
+
+        OpenVideoFile = new ARelayCommand<Object>(Obj => FinishedVideo(), File => DisplayVideo());
+
+        OpenExcelFile = new ARelayCommand<Object>(Obj => FinishedExcel(), File => DisplayExcel());
+
+        DownloadFiles = new FRelayCommand<Object>(Obj => FinishedFiles(), async File => await DownloadData());
     }
+
+    async Task DownloadData()
+    {
+        IStorageProvider SP = Miscell.TopmostWindow()!.StorageProvider;
+
+        IStorageFile? ZipFilePicked = await SP.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Lưu nhật ký phân đoạn",
+
+            SuggestedFileName = "ResultLog",
+
+            DefaultExtension = "Zip",
+
+            FileTypeChoices = [new FilePickerFileType("Zip File") { Patterns = ["*.Zip"] }],
+        });
+
+        if (ZipFilePicked != null)
+        {
+            if (Miscell.IsFileLocked(VReportPath))
+            {
+                await Message.ShowErrors($"Tệp Video đang được chạy bởi các tiến trình khác");
+
+                return;
+            }
+
+            if (Miscell.IsFileLocked(EReportPath))
+            {
+                await Message.ShowErrors($"Tệp Excel đang được chạy bởi các tiến trình khác");
+
+                return;
+            }
+
+            String GetPath = ZipFilePicked.Path.LocalPath;
+
+            await Task.Run(() =>
+            {
+                using ZipArchive Zip = ZipFile.Open(GetPath, ZipArchiveMode.Update);
+
+                Zip.CreateEntryFromFile(VReportPath, Path.GetFileName(VReportPath));
+
+                Zip.CreateEntryFromFile(EReportPath, Path.GetFileName(EReportPath));
+            });
+
+            await Message.ShowSuccess($"Tệp Video và Excel đã được nén và lưu lại");
+        }
+    }
+
+    Task DisplayVideo()
+    {
+        Process.Start(new ProcessStartInfo(VReportPath) { UseShellExecute = true });
+
+        return Task.CompletedTask;
+    }
+
+    Task DisplayExcel()
+    {
+        Process.Start(new ProcessStartInfo(EReportPath) { UseShellExecute = true });
+
+        return Task.CompletedTask;
+    }
+
+    Boolean FinishedVideo() => !String.IsNullOrEmpty(VReportPath);
+
+    Boolean FinishedExcel() => !String.IsNullOrEmpty(EReportPath);
+
+    Boolean FinishedFiles() => FinishedVideo() && FinishedExcel();
 
     Task ReleaseBitmap(WriteableBitmap? Now, Action<WriteableBitmap?> SetNull)
     {
@@ -266,6 +350,22 @@ public class Video : Basis
                 }
 
                 IsCompleted = true;
+
+                Dictionary<String, Object>?[] SpecificationList = [.. SegmentLogs.Select(X => X.Item4)];
+
+                Visualization.ShowSpChart(SpPlotChart, SpecificationList);
+
+                Visualization.ShowDeChart(DePlotChart, SpecificationList);
+
+                Waiting.ShowProgressRing();
+
+                (String VideoReportPath, String ExcelReportPath) = await Storage.GetReport(SegmentLogs);
+
+                Waiting.HideProgressRing();
+
+                VReportPath = VideoReportPath;
+
+                EReportPath = ExcelReportPath;
             }
 
             SegmentLogs.ForEach(PerSegment =>

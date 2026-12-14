@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
+		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
         <OutputType>WinExe</OutputType>
         <LangVersion>15.0</LangVersion>
         <Nullable>Enable</Nullable>

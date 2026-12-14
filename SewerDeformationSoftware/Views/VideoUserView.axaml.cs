@@ -8,7 +8,7 @@ public partial class VideoUserView : UserControl
 
         ((Video)DataContext!).BitmapUpdated += PropertyName =>
         {
-            Dispatcher.UIThread.InvokeAsync(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 switch (PropertyName)
                 {

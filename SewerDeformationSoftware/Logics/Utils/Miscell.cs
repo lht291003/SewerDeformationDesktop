@@ -1,6 +1,6 @@
 ﻿namespace SewerDeformationSoftware.Logics.Utils;
 
-public class Miscell
+public partial class Miscell
 {
     public static void ForceHighPerformanceGpu()
     {
@@ -44,4 +44,44 @@ public class Miscell
     }
 
     public static Window? TopmostWindow() => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.LastOrDefault(Window => Window.IsVisible);
+
+    public static Boolean IsFileLocked(String FilePath)
+    {
+        if (File.Exists(FilePath))
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                IntPtr CreateFileHandle = CreateFile(FilePath, 0xC0000000, 0, IntPtr.Zero, 3, 0, IntPtr.Zero);
+
+                IntPtr Value = new(-1);
+
+                if (CreateFileHandle == Value)
+                {
+                    return true;
+                }
+
+                CloseHandle(CreateFileHandle);
+
+                return false;
+            }
+            else
+            {
+
+            }
+        }
+
+        return false;
+    }
+
+    [LibraryImport("Kernel32.dll", EntryPoint = "CreateFileW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr CreateFile(String FN,
+                                             UInt32 DA,
+                                             UInt32 SM,
+                                             IntPtr SA,
+                                             UInt32 CD,
+                                             UInt32 FAA, IntPtr TF);
+
+    [LibraryImport("Kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial Boolean CloseHandle(IntPtr HandleObject);
 }
