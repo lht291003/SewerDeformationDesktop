@@ -48,7 +48,7 @@ public class Storage
 
         Size VideoSize = new((SizeFrame.Width * 2), (SizeFrame.Height + 40));
 
-        using VideoWriter Writer = new(VideoPath, FourCC.H264, 3, VideoSize);
+        using VideoWriter Writer = new(VideoPath, OperatingSystem.IsWindows() ? FourCC.H264 : FourCC.MP4V, 3, VideoSize);
 
         Mat[] SavedFrames = new Mat[SegmentRecords.Length];
 
