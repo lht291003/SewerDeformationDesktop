@@ -25,7 +25,7 @@
                         <RowDefinition Height="10.0"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Material:Card X:Name="FileUploader" DragDrop.AllowDrop="True">
+                    <Material:Card DragDrop.AllowDrop="True">
                         <Grid Margin="10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="50"/>
@@ -53,6 +53,11 @@
                             </Grid>
                             <Button Content="Browse" Grid.Column="4" Height="50.0" Command="{Binding Browse}"/>
                         </Grid>
+                        <Interaction.Behaviors>
+                            <DropEventTrigger>
+                                <InvokeCommandAction Command="{Binding Dragop}" PassEventArgsToCommand="True"/>
+                            </DropEventTrigger>
+                        </Interaction.Behaviors>
                     </Material:Card>
                     <Grid IsVisible="{Binding VideoName, Converter={StaticResource None2Hidden}}" Grid.Row="2">
                         <Grid.RowDefinitions>

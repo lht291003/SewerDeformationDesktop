@@ -78,6 +78,8 @@ public class Video : Basis
 
         OpenExcelFile = new ARelayCommand<Object>(Obj => FinishedExcel(), File => DisplayExcel());
 
+        Dragop = new FRelayCommand<Object>(Obj => Obj != null, async Obj => await DropVideo(Obj));
+
         DownloadFiles = new FRelayCommand<Object>(Obj => FinishedFiles(), async File => await DownloadData());
     }
 
@@ -243,6 +245,36 @@ public class Video : Basis
         return Task.CompletedTask;
     }
 
+    async Task DropVideo(Object ObjVideo)
+    {
+        if (ObjVideo is DragEventArgs Event && Event.DataTransfer.TryGetFiles() is { } DroppedFiles)
+        {
+            if (DroppedFiles.Length == 1)
+            {
+                StringComparison Case = StringComparison.OrdinalIgnoreCase;
+
+                String[] Extensions = [".MP4", ".MOV", ".WEBM"];
+
+                String GetPath = DroppedFiles[0].Path.LocalPath;
+
+                if (Extensions.Any(Extension => Extension.Equals(Path.GetExtension(GetPath), Case)))
+                {
+                    VideoName = DroppedFiles[0].Name;
+
+                    VideoPath = DroppedFiles[0].Path.LocalPath;
+                }
+                else
+                {
+                    await Message.ShowErrors("Tệp tin không hợp lệ hoặc không đúng định dạng video");
+                }
+            }
+            else
+            {
+                await Message.ShowErrors("Chức năng này chỉ cho phép chấp nhận một video duy nhất");
+            }
+        }
+    }
+
     async Task BrowseVideo()
     {
         IStorageProvider GetStorageProvider = Miscell.TopmostWindow()!.StorageProvider;
@@ -383,7 +415,7 @@ public class Video : Basis
         }
         else
         {
-            await Message.ShowErrors("Không thể thực hiện suy luận video do mô hình hiện chưa được tải lên!");
+            await Message.ShowErrors("Không thể thực hiện suy luận do mô hình hiện chưa được tải lên");
         }
     }
 }

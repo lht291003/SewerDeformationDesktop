@@ -26,6 +26,8 @@ public class Photo : Basis
 
     public ICommand Accept { get; set; } = null!;
 
+    public ICommand Dragop { get; set; } = null!;
+
     public Photo()
     {
         Browse = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await BrowsePhoto());
@@ -33,6 +35,8 @@ public class Photo : Basis
         Remove = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await RemovePhoto());
 
         Accept = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await AnalyzePhoto());
+
+        Dragop = new FRelayCommand<Object>(Obj => Obj != null, async Obj => await DropPhoto(Obj));
     }
 
     async Task AnalyzePhoto()
@@ -97,35 +101,34 @@ public class Photo : Basis
         }
     }
 
-    public Task RegisterForDropEventForUIElement(Control UIElement)
+    async Task DropPhoto(Object ObjPhoto)
     {
-        UIElement.AddHandler(DragDrop.DropEvent, async (_, Event) =>
+        if (ObjPhoto is DragEventArgs Drag && Drag.DataTransfer.TryGetFiles() is { } File)
         {
-            if (Event is DragEventArgs Drag && Drag.DataTransfer.TryGetFiles() is { } File)
+            if (File.Length == 1)
             {
-                if (File.Length == 1)
+                String[] Extensions = [".PNG", ".JPG", ".JPEG", ".WEBP", ".BMP", ".TIFF"];
+
+                StringComparison Case = StringComparison.OrdinalIgnoreCase;
+
+                String GetPath = File[0].Path.LocalPath;
+
+                if (Extensions.Any(Tail => Tail.Equals(Path.GetExtension(GetPath), Case)))
                 {
-                    String[] ExtList = [".PNG", ".JPG", ".JPEG", ".WEBP", ".BMP", ".TIFF"];
+                    PhotoName = File[0].Name;
 
-                    if (ExtList.Any(Tail => Tail.Equals(Path.GetExtension(File[0].Path.LocalPath), StringComparison.OrdinalIgnoreCase)))
-                    {
-                        PhotoName = File[0].Name;
-
-                        PhotoPath = File[0].Path.LocalPath;
-                    }
-                    else
-                    {
-                        await Message.ShowErrors("Tệp tin không hợp lệ hoặc không đúng định dạng của ảnh");
-                    }
+                    PhotoPath = File[0].Path.LocalPath;
                 }
                 else
                 {
-                    await Message.ShowErrors("Chức năng này chỉ cho phép nhận vào một hình ảnh duy nhất");
+                    await Message.ShowErrors("Tệp tin không hợp lệ hoặc không đúng định dạng của ảnh");
                 }
             }
-        });
-
-        return Task.CompletedTask;
+            else
+            {
+                await Message.ShowErrors("Chức năng này chỉ cho phép nhận vào một hình ảnh duy nhất");
+            }
+        }
     }
 
     async Task BrowsePhoto()

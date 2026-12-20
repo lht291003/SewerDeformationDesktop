@@ -14,6 +14,8 @@ public class Build : Basis
 
     public ICommand Upload { get; set; } = null!;
 
+    public ICommand Dragop { get; set; } = null!;
+
     public Build()
     {
         Browse = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await BrowseYOLOSeg());
@@ -21,6 +23,8 @@ public class Build : Basis
         Remove = new FRelayCommand<Object>(Obj => Obj == null, async Obj => await RemoveYOLOSeg());
 
         Upload = new FRelayCommand<Object>(Obj => CanAccept(), async Obj => await UploadYOLOSeg());
+
+        Dragop = new FRelayCommand<Object>(Obj => Obj != null, async Obj => await DropModel(Obj));
     }
 
     Boolean CanAccept() => (!String.IsNullOrEmpty(ModelPath) && !String.IsNullOrEmpty(GetDevice));
@@ -100,34 +104,29 @@ public class Build : Basis
         }
     }
 
-    public Task RegisterForDropEventForUIElement(Control UIElement)
+    async Task DropModel(Object ObjModel)
     {
-        UIElement.AddHandler(DragDrop.DropEvent, async (_, Event) =>
+        if (ObjModel is DragEventArgs Drag && Drag.DataTransfer.TryGetFiles() is { } DroppedFiles)
         {
-            if (Event is DragEventArgs Drag && Drag.DataTransfer.TryGetFiles() is { } DroppedFiles)
+            if (DroppedFiles.Length == 1)
             {
-                if (DroppedFiles.Length == 1)
+                String GetPath = DroppedFiles[0].Path.LocalPath;
+
+                if (Path.GetExtension(GetPath).Equals(".ONNX", StringComparison.OrdinalIgnoreCase))
                 {
-                    StringComparison TheSame = StringComparison.OrdinalIgnoreCase;
+                    ModelName = DroppedFiles[0].Name;
 
-                    if (Path.GetExtension(DroppedFiles[0].Path.LocalPath).Equals(".ONNX", TheSame))
-                    {
-                        ModelName = DroppedFiles[0].Name;
-
-                        ModelPath = DroppedFiles[0].Path.LocalPath;
-                    }
-                    else
-                    {
-                        await Message.ShowErrors("Tệp tin không hợp lệ hoặc không đúng định dạng .ONNX");
-                    }
+                    ModelPath = DroppedFiles[0].Path.LocalPath;
                 }
                 else
                 {
-                    await Message.ShowErrors("Chức năng này chỉ cho phép nhận vào một tệp tin duy nhất");
+                    await Message.ShowErrors("Tệp tin không hợp lệ hoặc không đúng định dạng .ONNX");
                 }
             }
-        });
-
-        return Task.CompletedTask;
+            else
+            {
+                await Message.ShowErrors("Chức năng này chỉ cho phép nhận vào một tệp tin duy nhất");
+            }
+        }
     }
 }
