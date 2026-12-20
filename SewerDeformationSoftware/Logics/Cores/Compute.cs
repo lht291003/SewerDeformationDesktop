@@ -168,7 +168,7 @@ public class Compute
     {
         Mat NewMask = CreateZeroMask(ImageSize, MatType.CV_8UC1);
 
-        using Mat ROI = new(NewMask, SObj.Box);
+        using Mat CreateROI = new(NewMask, SObj.Box);
 
         (Int32 BW, Int32 BH) = (SObj.Box.Width, SObj.Box.Height);
 
@@ -178,7 +178,7 @@ public class Compute
 
         YoloUtils.UnpackMask(SObj.PackMask, Temp, Len);
 
-        MatRowAccessor<Byte> Rows = ROI.AsRows<Byte>();
+        MatRowAccessor<Byte> Rows = CreateROI.AsRawRows<Byte>();
 
         for (Int32 Idx = 0; Idx < BH; Idx++)
         {

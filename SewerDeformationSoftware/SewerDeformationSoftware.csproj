@@ -35,16 +35,16 @@
 	    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
 	    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
 	    <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.2" />
-		<PackageReference Include="OpenCvSharp5.AvaloniaExtensions" Version="5.1.00.20261213" />
+		<PackageReference Include="OpenCvSharp5.AvaloniaExtensions" Version="5.1.00.20261220" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
         <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
-	    <PackageReference Include="OpenCvSharp5.Runtime.Win" Version="5.1.00.20261213" />
+	    <PackageReference Include="OpenCvSharp5.Runtime.Win" Version="5.1.00.20261220" />
     </ItemGroup>
 	
     <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
         <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.26.0" />
-	    <PackageReference Include="OpenCvSharp5.Official.Runtime.Linux-X64" Version="5.1.00.20261213" />
+	    <PackageReference Include="OpenCvSharp5.Official.Runtime.Linux-X64" Version="5.1.00.20261220" />
     </ItemGroup>
 </Project>
