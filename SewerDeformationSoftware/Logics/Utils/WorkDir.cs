@@ -2,7 +2,7 @@
 
 public class WorkDir
 {
-    public static String Warehouse { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SewerAppData");
+    public static String Warehouse { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Assembly.GetExecutingAssembly().GetName().Name!, $"{Guid.NewGuid():N}".ToUpperInvariant());
 
     public static void ClearSpace(String FolderPath)
     {
