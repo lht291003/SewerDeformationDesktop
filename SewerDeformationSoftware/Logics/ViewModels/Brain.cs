@@ -9,11 +9,11 @@ public class Brain : Basis
         ControlDisplayCommand = new ARelayCommand<List<Object>>(Object => Object != null, Package => ShowWorkForm(Package));
     }
 
-    Task LoadOrDisplayControlWithName(Panel Screen, UserControl View)
+    Task ShowView(Panel Screen, Type ViewType, Func<UserControl> UV)
     {
-        Screen.Children.ToList().ForEach(UV => UV.IsVisible = false);
+        Screen.Children.ToList().ForEach(UC => UC.IsVisible = false);
 
-        UserControl? Existing = Screen.Children.OfType<UserControl>().FirstOrDefault(UV => UV.GetType() == View.GetType());
+        UserControl? Existing = Screen.Children.OfType<UserControl>().FirstOrDefault(Panel => Panel.GetType() == ViewType);
 
         if (Existing != null)
         {
@@ -21,7 +21,7 @@ public class Brain : Basis
         }
         else
         {
-            Screen.Children.Add(View);
+            Screen.Children.Add(UV());
         }
 
         return Task.CompletedTask;
@@ -39,19 +39,19 @@ public class Brain : Basis
         {
             case "BuildView":
 
-                LoadOrDisplayControlWithName(Displays, new BuildUserView());
+                ShowView(Displays, typeof(BuildUserView), () => new BuildUserView());
 
                 break;
 
             case "PhotoView":
 
-                LoadOrDisplayControlWithName(Displays, new PhotoUserView());
+                ShowView(Displays, typeof(PhotoUserView), () => new PhotoUserView());
 
                 break;
 
             case "VideoView":
 
-                LoadOrDisplayControlWithName(Displays, new VideoUserView());
+                ShowView(Displays, typeof(VideoUserView), () => new VideoUserView());
 
                 break;
         }
